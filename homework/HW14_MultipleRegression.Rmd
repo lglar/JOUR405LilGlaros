@@ -1,6 +1,6 @@
 ---
 title: "Multiple Regression Analysis: Maryland Voter Turnout"
-name: "YOUR NAME HERE"
+name: "Lillian Glaros"
 ---
 
 # Introduction
@@ -27,6 +27,7 @@ head(md_turnout)
 Before building our model, let's explore the data to understand the variables and their relationships. Examine the correlation matrix to see how the independent variables relate to each other and to the dependent variable (voter turnout). Which variables seem to be correlated? Are there any that are not correlated at all? Also look at the multiple scatterplots. Which variables seem to have a linear relationship with the dependent variable? Which do not?
 
 ANSWER HERE
+Variables that seem to be correlated the most are pct unemployed and turnout, pct white and turnout, pct white and population, and pct bachelors higher and income. Pct bachelors higher and age don't seem to be correlated and income and pct white don't really seem to be correlated very much.The ones that seem to have a linear relationship with the dependent the most in my opinion are pct white, income and pct unemployed because the points form a more cohesive looking line. Pct bachelors higher and median age look kind of linear but I'm not completely sure. Population has a cloud at one end and barely any at the other so I don't think it is linear.
 
 ```{r}
 # Summary statistics
@@ -88,6 +89,7 @@ The coefficients tell us the estimated effect of each independent variable on th
 Examine the output of the model, checking the coefficients, residuals, and overall model fit. How well does this multiple variable model predict turnout? Do any of the variables seem to be insignificant? Is this a useful model, based on what you've seen? Why?
 
 ANSWER HERE
+The model predicts turnout well given that the model deviates from actual turnout by around -5% lower to 2% higher in range, and around 80% of the variability is explained by the model after accounting for multiple variables. The model is also statistically significant because the p value next to fstatistic is less than 0.05. Not all variables are significant, with population, pct_bachelors_higher, and pct_unemployed all having p values of above 0.05. So I'd say yes this is a useful model given that it is both significant and not very deviant from actuality; predicts well, and much of the variability in turnout is explained by the model; 80% accounting for multiple variables. On the individual level, due to significance it is best for the variables with significant p values.
 
 ```{r}
 # Build initial model with all predictors
@@ -102,18 +104,18 @@ summary(initial_model)
 Create three alternative models by adding or removing variables to see if we can improve the model's performance. Turnout will always be the dependent variable, but you should alter the independent variables by removing or adding some. Then compare the models using adjusted R-squared values. Are any of the models significantly better than the others?
 
 ANSWER HERE
-
+The original model is way better than any of the other models, even when I put in variables with significant p values, but pct_white and pct_unemployed had way bigger adjusted r-squared values than median age which I thought was weird (0.4569641 and 0.526107 vs. 0.2111296 respectively) even though pct_unemployed's p value was not significant. I conclude by saying that with a value of 0.8022713, the original model is significantly better because the others don't come close in explaining most of the variability.
 ```{r}
 # Model 2
-model2 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model2 <- lm(turnout ~ pct_white, data = md_turnout)
 summary(model2)
 
 # Model 3
-model3 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model3 <- lm(turnout ~ median_age, data = md_turnout)
 summary(model3)
 
 # Model 4
-model4 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model4 <- lm(turnout ~ pct_unemployed , data = md_turnout)
 summary(model4)
 
 # Compare models
@@ -142,3 +144,4 @@ ggplot(model_comparison, aes(x = reorder(Model, Adjusted_R_squared), y = Adjuste
 Without using the words "multiple regression model", describe how you could use this analysis to cover an election or voter participation story.
 
 ANSWER HERE
+I can use it to cover an election or voter participation story to predict voter turnout in various locations by their demographics as well as go individual for the statistically significant variables to determine how much one bit of demographic information could indicate voter turnout and its relation to that. I think it would also be useful as a beginning source of information to pursue a story about why certain demographics might have a relation to voter turnout. 
