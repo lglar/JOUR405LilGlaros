@@ -91,6 +91,38 @@ graduation_complete <- graduation |>
 
 ```
 ```{r}
+school_gaps <- graduation_complete |>
+  group_by(school) |>
+  summarize(avg_gap = mean(gap_pp), years = n()) |>
+  mutate( z_score = (avg_gap - mean(avg_gap)) / sd(avg_gap)) |>
+  arrange(desc(avg_gap)) 
+```
+```{r}
+
+t.test(school_gaps$avg_gap)
+```
+```{r}
+school_gaps <- school_gaps |>
+mutate(sd_ave = sd(avg_gap))
+```
+
+*Results*
+*I calculated the average gaps over five reporting years, the standard deviation for the average gaps and z scores for big 10 universities in order to determine which school had the greatest overall gender gap and where Maryland stood in that ranking. Maryland is 10, which because the Big 10 is not actually just 10 schools but 18, is not as bad as it looks, but it does mean Maryland is in the low half of gender gaps, thus disproving my hypothesis. The average Maryland gap is 10.02, and the biggest average gap is Michigan State with 14.04. The lowest gap is Northwestern with 4.84. I then calculated the z score to see how much the various schools deviate from the average average gender graduation rate gap, and Maryland's is 0.006559657, which is also the z score with the lowest absolute value so basically Maryland is the average gender gap. Given that the standard deviation is 2.653707, that means Maryland is less than 1% of 2.653707 away from the mean, which is very close. On the other hand Michigan State has one of the z scores with the largest absolute value of 1.521421766, meaning is about 4.028 away from the mean. Our school with the smallest gap, Northwestern also has one of the z scores with the largest absolute value of -1.945426841, so it is nearly double a standard deviation away from the mean. These schools are more unusual than Maryland given that they deviate so much from the mean.	Maryland is not an outlier, positively or negatively. So not only is Maryland smack dab in the middle of the average gaps amongst Big 10 schools, it is also the closest to the mathmatically calculated mean. The p value for the average gender gaps is also 0.00000000001116, making these results statistically significant. So my hypothesis that UMD would have the biggest gendered graduation gap is disproven, given that it is solidly in the middle. That award would go to Michigan State.
+*don't know how to interpret this*
+```{r}
+umd <- graduation_complete |>
+  filter(str_detect(school, "Maryland")) |>
+  summarize(women_grads = sum(women_graduates_4yr),
+            women_cohort = sum(women_cohort_size),
+            men_grads = sum(men_graduates_4yr),
+            men_cohort = sum(men_cohort_size))
+
+prop.test(x = c(umd$women_grads, umd$men_grads),
+          n = c(umd$women_cohort, umd$men_cohort))
+
+```
+In this code block I decided to make a bar graph depicting the results of each schools average gendered graduation gap over the five reporting years to make results more obvious. Thisd graph shows that my hypothesis is inccorect given that UMD is not at the top and is in the middle of the pack. 
+```{r}
 graduation_complete |>
   group_by(school) |>
   summarize(gap_pp = mean(gap_pp, na.rm = TRUE)) |>
@@ -120,6 +152,7 @@ graduation_complete |>
 *4. Chat GPT gave me some unsatisfactory graph recommendations so I ended up asking it to make it so each school's gendered difference was an average of the five reporting years, like Professor Willis had recommended. *
 *Chat GPT convo summary: https://drive.google.com/file/d/1RLAYyt2tJz6IBopfOp7DikkLGX72ra4d/view?usp=sharing*
 *This chart unfortunately seems to disprove my hypo that UMD would have the biggest difference (although to truly determine this I need to use line graphs to look at each year independently), as UMD is right in the middle of the pack, with Michigan State at the top. I also think this means I should still do zscores as there are some schools with fairly large rates.*
+Ignore the code block below as I have changed the test above, rendering this one irrelevant.
 ```{r}
 t.test(graduation_complete$men_rate_4yr,
        graduation_complete$women_rate_4yr,
@@ -127,6 +160,7 @@ t.test(graduation_complete$men_rate_4yr,
 ```
 *Came up with errors on the t-test so asked ChatGPT what I did wrong: https://drive.google.com/file/d/1AmIhYr8_ycCZYiUArBQU6Ypux7FzJE82/view?usp=sharing*
 *I think this means that the difference between male and female graduation rates is statistically significant because the p value is extremely low, far below 0.05 meaning that the null is rejected and the alternative fails to be rejected (I think??). According to the graph I did prior, it seems there are only positive gaps on average between women and men 4 yr graduation rates, in favor of women, so I guess this means that isn't due to just random chance? Not completely sure though. I'm also not sure how useful this t-test is for my work as I kind of knew this already. Would it be a good idea to do t-tests individually between schools? That sounds really complicated though, as each schools vs each school is like 144 t-tests (maybe more???). I think my interpretation in this case is pretty decent but I'm wondering if this has any relevance to my more interesting hypos? How else would significance testing help with them?*
+These descriptive statistics were calculated to determine the schools by year that were the most out there in terms of results.
 ```{r}
 graduation_complete <- graduation_complete |>
   mutate(
