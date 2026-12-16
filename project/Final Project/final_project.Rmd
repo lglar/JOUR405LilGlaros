@@ -90,6 +90,12 @@ graduation_complete <- graduation |>
   filter(complete_pair)
 
 ```
+*Pitch*
+*Title:* Big 10: Big Gendered Graduation Gaps
+Description: Given my analysis of graduation gaps at Big 10 universities, I'd like to focus on some of the BIG standouts, like Michigan State with an average gap over the five reporting years of 14.04 percentage points and a zscore of 1.52 and Northwestern with a average gendered graduation gap of 4.84 and a zscore of -1.95. I'd also like to explore why the average gap of each of the schools yearly graduation gaps over five years was nearly 10 percentage points, exploring the ways gender can affect graduation. Given that UMD was solidly in the middle, disproving my hypothesis, it wouldn't figure in as a BIG standout, but given that it is closest to the average of the schools average gaps (NOT the previously mentioned average) it could serve as a case study to explain why there is this gendered graduation gap. Essentially my story is "Why are there such Big Gendered Graduation Gaps at Big 10 Universities?" with an exploration into the standouts with lower or higher gaps and using UMD as an average. 
+*Potential Problems:* It might be difficult to get any schools on the record as to why these gaps exist given both the political climate and potential allegations of gender discrimination. There is also the potential for the schools to fear negative backlash in other ways as well.
+*Reporting Plan:* I would look for education and gender studies experts to help explain why men aren't graduating on time as much. Then after I interviewed them I would reach out to each of the Big 10 schools to look for their explanations. If they refused to speak with me, I would try to find data on some of the reasons the experts gave me for the gap and then see if it matches up. I would then schedule interviews with Professors at the schools to see their explanations, focusing on the standout schools and UMD. Then I would ask students for comment on the results, and if they have noticed any gendered differences amonst their peers that could explain the difference. 
+*Rationale and Results* I calculated the average gaps over five reporting years, the standard deviation for the average gaps and z scores for Big 10 universities, as well as the significance level for the gaps, in order to determine which school had the greatest overall gender gap and where Maryland stood in that ranking, as well as how deviant certain schools were from the average and if the results of the average gaps are statistically significant. Maryland is 10th, which because the Big 10 is not actually just 10 schools but 18, is not as bad as it looks, but it does mean Maryland is in the lower half of gendered graduation gaps, thus disproving my hypothesis. The average Maryland gap is 10.02, and the biggest average gap is Michigan State with 14.04. The lowest gap is Northwestern with 4.84. I then calculated the z score to see how much the various schools deviate from the average average gender graduation rate gap, and Maryland's is 0.006559657, which is also the z score with the lowest absolute value so basically Maryland is the closest to the average gender gap. Given that the standard deviation is 2.653707, that means Maryland is less than 1% of 2.653707 away from the mean, which is very close. On the other hand Michigan State has one of the z scores with the largest absolute value of 1.521421766, meaning is about 4.028 away from the mean. Our school with the smallest gap, Northwestern also has one of the z scores with the largest absolute value of -1.945426841, so it is nearly double a standard deviation away from the mean. These schools are more unusual than Maryland given that they deviate so much from the mean.	Maryland is not an outlier, positively or negatively. So not only is Maryland smack dab in the middle of the average gaps amongst Big 10 schools, it is also the closest to the mathamatically calculated mean. The p value for the average gender gaps is also 0.00000000001116, making these results statistically significant. So my hypothesis that UMD would have the biggest gendered graduation gap is disproven, given that it is solidly in the middle. That award would go to Michigan State.
 ```{r}
 school_gaps <- graduation_complete |>
   group_by(school) |>
@@ -106,22 +112,29 @@ school_gaps <- school_gaps |>
 mutate(sd_ave = sd(avg_gap))
 ```
 
-*Results*
-*I calculated the average gaps over five reporting years, the standard deviation for the average gaps and z scores for big 10 universities in order to determine which school had the greatest overall gender gap and where Maryland stood in that ranking. Maryland is 10, which because the Big 10 is not actually just 10 schools but 18, is not as bad as it looks, but it does mean Maryland is in the low half of gender gaps, thus disproving my hypothesis. The average Maryland gap is 10.02, and the biggest average gap is Michigan State with 14.04. The lowest gap is Northwestern with 4.84. I then calculated the z score to see how much the various schools deviate from the average average gender graduation rate gap, and Maryland's is 0.006559657, which is also the z score with the lowest absolute value so basically Maryland is the average gender gap. Given that the standard deviation is 2.653707, that means Maryland is less than 1% of 2.653707 away from the mean, which is very close. On the other hand Michigan State has one of the z scores with the largest absolute value of 1.521421766, meaning is about 4.028 away from the mean. Our school with the smallest gap, Northwestern also has one of the z scores with the largest absolute value of -1.945426841, so it is nearly double a standard deviation away from the mean. These schools are more unusual than Maryland given that they deviate so much from the mean.	Maryland is not an outlier, positively or negatively. So not only is Maryland smack dab in the middle of the average gaps amongst Big 10 schools, it is also the closest to the mathmatically calculated mean. The p value for the average gender gaps is also 0.00000000001116, making these results statistically significant. So my hypothesis that UMD would have the biggest gendered graduation gap is disproven, given that it is solidly in the middle. That award would go to Michigan State.
-*don't know how to interpret this*
+*Rationale and Results*
+In this scatterplot I plotted the average rates for men and women at each Big 10 University to visualize how each graduation rate differs by gender. The results seem to indicate a positive relationship, that as each rises the other does as well (but that seems to indicate more about the school than anything about gender). This shows that women are also consistently overperforming men in their four year graduation rate, given that the female rates are higher for every school. This is also shown in the fact that all points are above the ab line, showing that the female average four year graduation rate is consistently above the male one because at no point are they equal.
+
 ```{r}
-umd <- graduation_complete |>
-  filter(str_detect(school, "Maryland")) |>
-  summarize(women_grads = sum(women_graduates_4yr),
-            women_cohort = sum(women_cohort_size),
-            men_grads = sum(men_graduates_4yr),
-            men_cohort = sum(men_cohort_size))
-
-prop.test(x = c(umd$women_grads, umd$men_grads),
-          n = c(umd$women_cohort, umd$men_cohort))
-
+rates_average <- graduation_complete |>
+  group_by(school) |>
+  summarise(men_rate_4yr=mean(men_rate_4yr), women_rate_4yr=mean(women_rate_4yr))
+  
+rates_average |>
+ggplot() +
+  geom_point(aes(x=men_rate_4yr, y=women_rate_4yr)) +
+  geom_text(aes(x=men_rate_4yr, y=women_rate_4yr, label = school), size = 1.5) +
+  geom_abline() +
+  labs(
+    x = "Average Male Four-Year Graduation Rate",
+    y = "Average Female Four-Year Graduation Rate",
+    title = "Male vs. Female Graduation Rates at Big 10 Schools",
+    subtitle = "Average across five reporting years: 2020-2024",
+)
+  
 ```
-In this code block I decided to make a bar graph depicting the results of each schools average gendered graduation gap over the five reporting years to make results more obvious. Thisd graph shows that my hypothesis is inccorect given that UMD is not at the top and is in the middle of the pack. 
+
+In this code block I decided to make a bar graph depicting the results of each schools average gendered graduation gap over the five reporting years to help show the results I found above when I calculated the average gendered graduation rate gap over five years for each school. This graph shows that my hypothesis is incorrect given that UMD is not at the top and is in the middle of the pack. It shows that Michigan State has the greatest AVERAGE gap, and that Northwestern has the lowest. Therefore, doing a story pitch on these schools seems at least a bit more newsworthy. 
 ```{r}
 graduation_complete |>
   group_by(school) |>
@@ -152,7 +165,8 @@ graduation_complete |>
 *4. Chat GPT gave me some unsatisfactory graph recommendations so I ended up asking it to make it so each school's gendered difference was an average of the five reporting years, like Professor Willis had recommended. *
 *Chat GPT convo summary: https://drive.google.com/file/d/1RLAYyt2tJz6IBopfOp7DikkLGX72ra4d/view?usp=sharing*
 *This chart unfortunately seems to disprove my hypo that UMD would have the biggest difference (although to truly determine this I need to use line graphs to look at each year independently), as UMD is right in the middle of the pack, with Michigan State at the top. I also think this means I should still do zscores as there are some schools with fairly large rates.*
-Ignore the code block below as I have changed the test above, rendering this one irrelevant.
+*Results and Rationale*
+This paired t test was meant to see if the difference between the rates of graduation for women and men was statistically signficant, but after comments from the Professor I have interpreted the results as follows: While this shows that the differences by year are statistically significant, it is much more useful to analyze using the average gap, given that schools can differ year to year. However, given that I also looked at the individual years in analysis below, this can at least tell me that those results are statistically significant.
 ```{r}
 t.test(graduation_complete$men_rate_4yr,
        graduation_complete$women_rate_4yr,
@@ -160,7 +174,7 @@ t.test(graduation_complete$men_rate_4yr,
 ```
 *Came up with errors on the t-test so asked ChatGPT what I did wrong: https://drive.google.com/file/d/1AmIhYr8_ycCZYiUArBQU6Ypux7FzJE82/view?usp=sharing*
 *I think this means that the difference between male and female graduation rates is statistically significant because the p value is extremely low, far below 0.05 meaning that the null is rejected and the alternative fails to be rejected (I think??). According to the graph I did prior, it seems there are only positive gaps on average between women and men 4 yr graduation rates, in favor of women, so I guess this means that isn't due to just random chance? Not completely sure though. I'm also not sure how useful this t-test is for my work as I kind of knew this already. Would it be a good idea to do t-tests individually between schools? That sounds really complicated though, as each schools vs each school is like 144 t-tests (maybe more???). I think my interpretation in this case is pretty decent but I'm wondering if this has any relevance to my more interesting hypos? How else would significance testing help with them?*
-These descriptive statistics were calculated to determine the schools by year that were the most out there in terms of results.
+*Results and Rationale* These descriptive statistics were calculated to determine the schools by year that were the most out there in terms of results.Interpretation: Technically none of the points are more than 3 st dev away from the mean so not really outliers, but Northwestern in the 2023 reporting year had a z-score of -2.78756280, so that was pretty away from the mean in terms of standard dev. That was the negative zscore with the greatest absolute value. With a zscore of 2.22350938, Ohio State in 2021 had the greatest positive zscore. What these indicate is that these schools were at least kinda unusual in terms of their gendered graduation gaps, and UMD once again is not on top, another hit to that hypothesis. Given that these schools are outliers they also might be interesting to cover, but I think the average rate is better given that one year could have been a fluke, but a pattern is stronger. Also the mean gap being 9.93 is interesting, because given that nearly 10 percentage points difference is kind of a lot, it could be interesting to look into why this is a pattern, even if women graduating more was already an expected result (which is why I removed it as a hypothesis). The sd was 2.95346	so there is some variation in scores, and it might be interesting to look at the years where there was a lot of deviation to see what happened. 
 ```{r}
 graduation_complete <- graduation_complete |>
   mutate(
@@ -169,7 +183,7 @@ graduation_complete <- graduation_complete |>
     z_score = (gap_pp - mean_rate) / sd_rate)
 ```
 *This one was nice as I don't think there were any errors, yay*
-*Interpretation: Technically none of the points are more than 3 st dev away from the mean so not really outliers, but Northwestern in the 2023 reporting year had a z-score of -2.78756280, so that was pretty away from the mean in terms of standard dev. That was the negative zscore with the greatest absolute value. With a zscore of 2.22350938, Ohio State in 2021 had the greatest positive zscore. What these indicate is that these schools were at least kinda unusual in terms of their gendered graduation gaps, and UMD once again is not on top, another hit to that hypothesis. I do want to figure out how to do this with the average gaps and not just by year to see the overall pattern.*
+*I do want to figure out how to do this with the average gaps and not just by year to see the overall pattern.*
 
 Data tests or analysis I think are applicable to my project and hypotheses 
 Test/Analysis: cor() function aka correlation coefficient
